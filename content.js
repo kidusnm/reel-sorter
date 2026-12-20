@@ -462,7 +462,9 @@
       // Reels-tab tiles paint the cover as a CSS background, not an <img>
       if (!ref || box.width < 90 || box.height < 90) continue;
       a.dataset.rs = '1';
-      if (getComputedStyle(a).position === 'static') a.style.position = 'relative';
+      // Positioning an inline <a> makes it the containing block of Instagram's view overlay, which collapses to 0px wide
+      const mount = getComputedStyle(a).display === 'inline' && a.firstElementChild ? a.firstElementChild : a;
+      if (getComputedStyle(mount).position === 'static') mount.style.position = 'relative';
       const tileHost = document.createElement('span');
       tileHost.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:5;';
       const sr = tileHost.attachShadow({ mode: 'open' });
@@ -470,7 +472,7 @@
       const btn = dlButton(ref);
       btn.style.pointerEvents = 'auto';
       sr.append(btn);
-      a.append(tileHost);
+      mount.append(tileHost);
       a.addEventListener('mouseenter', () => btn.classList.add('show'));
       a.addEventListener('mouseleave', () => btn.classList.remove('show'));
     }
